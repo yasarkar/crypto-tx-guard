@@ -1,0 +1,28 @@
+# Maven build output
+target/
+*.class
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local environment files (never commit real .env files; .env.example is tracked)
+.env
+.env.local
+.env.*.local
+
+# Local tooling metadata and course attachments
+.freebuff/
+.cloud-attachments/

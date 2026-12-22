@@ -1,0 +1,26 @@
+{
+  "blacklist": [
+    {
+      "address": "0xdead00000000000000000000000000000000beef",
+      "label": "Known Wallet Drainer (Local Threat Intel)"
+    },
+    {
+      "address": "0xbad0bad0bad0bad0bad0bad0bad0bad0bad0bad0",
+      "label": "Synthetic Phishing Test Address (Local Threat Intel)"
+    }
+  ],
+  "verifiedProtocols": [
+    {
+      "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "label": "USDC Token Contract"
+    },
+    {
+      "address": "0xe592427a0aece92de3edee1f18e0157c05861564",
+      "label": "Uniswap V3 SwapRouter"
+    },
+    {
+      "address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "label": "Aave V3 Pool"
+    }
+  ]
+}

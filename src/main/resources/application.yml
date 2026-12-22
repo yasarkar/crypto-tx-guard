@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: crypto-tx-guard
+
+server:
+  port: 8080
+
+# Actuator: only health and prometheus are exposed (see report section 4).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Structured JSON logs (ECS format), read by Grafana Alloy and sent to Loki.
+logging:
+  structured:
+    format:
+      console: ecs
+
+txguard:
+  # Shown by GET /health as identity evidence; override with the STUDENT_ID env var.
+  student-id: ${STUDENT_ID:ESOF401}
+  threat-intel:
+    path: classpath:threat-intel.json
+  velocity:
+    # 5th attempt from the same sender in 60 seconds triggers VELOCITY_ANOMALY.
+    window-seconds: 60
+    max-attempts: 5
