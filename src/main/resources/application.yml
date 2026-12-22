@@ -30,7 +30,7 @@ logging:
 
 txguard:
   # Shown by GET /health as identity evidence; override with the STUDENT_ID env var.
-  student-id: ${STUDENT_ID:ESOF401}
+  student-id: ${STUDENT_ID:20222022429}
   threat-intel:
     path: classpath:threat-intel.json
   velocity:

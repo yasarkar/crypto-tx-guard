@@ -1,10 +1,10 @@
 {
   "uid": "crypto-tx-guard",
-  "title": "Crypto Tx Guard API – Yaşar – ESOF401",
+  "title": "Crypto Tx Guard API – Yaşar KAR – 20222022429",
   "tags": ["crypto-tx-guard", "esof401"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "5s",
   "time": { "from": "now-15m", "to": "now" },
   "templating": {

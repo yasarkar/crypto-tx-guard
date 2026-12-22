@@ -8,8 +8,8 @@
 |---|---|
 | Ders ve Dönem | ESOF401 – Software Deployment and Maintenance (2026–2027) |
 | Öğretim Üyesi | Volkan Abur, PhD, PMP |
-| Öğrenci Adı / Soyadı | [Ad Soyad] |
-| Öğrenci Numarası | [Öğrenci Numarası] |
+| Öğrenci Adı / Soyadı | Yaşar KAR |
+| Öğrenci Numarası | 20222022429 |
 | Bölüm | [Bölüm] |
 | Ağırlık / Süre | 100 Puan (%40 Final) / 4 Hafta |
 | Sürüm | v1.2 (düzeltmeler için bkz. Ek A ve Ek B) |

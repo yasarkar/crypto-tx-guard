@@ -70,7 +70,7 @@ Actuator uçlarından yalnızca `health` ve `prometheus` açıktır: `/actuator/
   "status": "UP",
   "service": "crypto-tx-guard",
   "activeRuleCount": 6,
-  "studentId": "ESOF401",
+  "studentId": "20222022429",
   "timestamp": "2026-12-22T10:24:24Z"
 }
 ```
@@ -161,7 +161,7 @@ Compose olmadan yalnız imaj:
 
 ```bash
 docker build -t crypto-tx-guard:local .
-docker run --rm -p 8080:8080 -e STUDENT_ID=ESOF401 crypto-tx-guard:local
+docker run --rm -p 8080:8080 -e STUDENT_ID=20222022429 crypto-tx-guard:local
 ```
 
 ### Örnek istekler
@@ -197,7 +197,7 @@ curl -s -X POST http://localhost:8080/api/watchlist \
 
 `alloy` servisi `app` konteynerinin loglarını okuyup Loki'ye gönderir. Arayüzü dışarıya açılmaz; durum ve hata logları `docker compose logs alloy` ile görülür.
 
-Grafana'da `http://localhost:3001/d/crypto-tx-guard` adresindeki `Crypto Tx Guard API – Yaşar – ESOF401` dashboard'u açılır. Dashboard, alarm kuralları ve veri kaynakları `monitoring/grafana/provisioning/` altından otomatik yüklenir; arayüzden düzenlenmez.
+Grafana'da `http://localhost:3001/d/crypto-tx-guard` adresindeki `Crypto Tx Guard API – Yaşar KAR – 20222022429` dashboard'u açılır. Dashboard, alarm kuralları ve veri kaynakları `monitoring/grafana/provisioning/` altından otomatik yüklenir; arayüzden düzenlenmez.
 
 Dashboard panelleri:
 
@@ -278,19 +278,19 @@ Her tur 3 istek gönderir ve gelen kararı beklenen kararla karşılaştırır. 
 | `txguard.threat-intel.path` | `classpath:threat-intel.json` | Tehdit istihbaratı dosyası |
 | `txguard.velocity.window-seconds` | `60` | Hız kuralı penceresi (saniye) |
 | `txguard.velocity.max-attempts` | `5` | `VELOCITY_ANOMALY` için gereken deneme sayısı |
-| `txguard.student-id` | `${STUDENT_ID:ESOF401}` | `GET /health` yanıtındaki `studentId` |
+| `txguard.student-id` | `${STUDENT_ID:20222022429}` | `GET /health` yanıtındaki `studentId` |
 
 Ortam değişkenleri için şablon `.env.example` dosyasındadır. Yerelde değerler komut satırından verilir:
 
 ```bash
-STUDENT_ID=20251234 mvn spring-boot:run
+STUDENT_ID=20222022429 mvn spring-boot:run
 ```
 
 `docker compose` ise proje kökündeki `.env` dosyasını otomatik okur:
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `STUDENT_ID` | `ESOF401` | `GET /health` yanıtındaki `studentId`; Compose `app` servisine aktarılır |
+| `STUDENT_ID` | `20222022429` | `GET /health` yanıtındaki `studentId`; Compose `app` servisine aktarılır |
 | `APP_PORT` | `8080` | Compose'da `app` servisinin host portu |
 | `PROMETHEUS_PORT` | `9090` | Compose'da `prometheus` servisinin host portu |
 | `GRAFANA_PORT` | `3001` | Compose'da `grafana` servisinin host portu (konteyner içi port 3000) |

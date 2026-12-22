@@ -19,7 +19,7 @@ public class HealthController {
     private final String studentId;
 
     public HealthController(List<RiskRule> rules,
-                            @Value("${txguard.student-id:ESOF401}") String studentId) {
+                            @Value("${txguard.student-id:20222022429}") String studentId) {
         this.activeRuleCount = rules.size();
         this.studentId = studentId;
     }
