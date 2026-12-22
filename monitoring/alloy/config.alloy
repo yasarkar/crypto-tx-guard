@@ -1,0 +1,47 @@
+// Grafana Alloy: reads the ECS JSON logs of the app container and pushes
+// them to Loki. Only containers with the label txguard.logs=true are read.
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "app" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_txguard_logs"]
+    regex         = "true"
+    action        = "keep"
+  }
+}
+
+loki.source.docker "app" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.app.output
+  forward_to = [loki.process.app.receiver]
+}
+
+// ECS JSON: log.level and service.name become Loki labels for level filtering.
+loki.process "app" {
+  stage.json {
+    expressions = {
+      level   = "log.level",
+      service = "service.name",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level   = "",
+      service = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -12,8 +12,11 @@ Mimari ve planlama raporu: [docs/ESOF401_Mimari_Raporu_Crypto_Tx_Guard_API.md](d
 
 - Java 21, Spring Boot 3.5.4 (Web, Validation, Actuator)
 - Micrometer ve Prometheus ucu (`/actuator/prometheus`)
+- Prometheus, Grafana, Loki ve Grafana Alloy (izleme ve log toplama; provisioning ile hazır dashboard, alarm ve veri kaynakları)
 - Maven, JUnit 5, MockMvc
 - ECS biçiminde yapısal JSON loglama
+- Docker (multi-stage imaj) ve Docker Compose
+- GitHub Actions (CI/CD) ve GHCR
 
 ## API uçları
 
@@ -135,6 +138,32 @@ Uygulama `http://localhost:8080` adresini dinler. Hızlı kontrol:
 curl http://localhost:8080/health
 ```
 
+### Docker ile çalıştırma
+
+İmaj iki aşamada derlenir. İlk aşama `maven:3.9-eclipse-temurin-21-alpine` imajıyla JAR dosyasını üretir. İkinci aşama `eclipse-temurin:21-jre-alpine` imajı üzerinde `app` adlı kök olmayan kullanıcıyla çalışır. `app` servisi 8080 portunu dinler ve `/health` ucuyla sağlık kontrolü yapar.
+
+```bash
+# İmajı derle ve tüm servisleri (app, prometheus, grafana, loki, alloy) başlat
+docker compose up -d --build
+
+# Durum ve sağlık kontrolü
+docker compose ps
+curl http://localhost:8080/health
+
+# Loglar
+docker compose logs -f app
+
+# Durdur
+docker compose down
+```
+
+Compose olmadan yalnız imaj:
+
+```bash
+docker build -t crypto-tx-guard:local .
+docker run --rm -p 8080:8080 -e STUDENT_ID=ESOF401 crypto-tx-guard:local
+```
+
 ### Örnek istekler
 
 ```bash
@@ -155,6 +184,87 @@ curl -s -X POST http://localhost:8080/api/watchlist \
   -d '{"address":"0x1111111111111111111111111111111111111111","label":"Test Drainer"}'
 ```
 
+## İzleme ve loglama (Prometheus, Grafana, Loki, Alloy)
+
+`docker compose up -d` beş servisi aynı ağda başlatır:
+
+| Servis | Adres | Açıklama |
+|---|---|---|
+| `app` | `http://localhost:8080` | Risk skorlama servisi |
+| `prometheus` | `http://localhost:9090` | `app:8080/actuator/prometheus` ucunu 5 saniyede bir tarar |
+| `grafana` | `http://localhost:3001` | Yerel yönetici hesabı: `admin` / `admin` |
+| `loki` | `http://localhost:3100` | Log deposu; Grafana'da `Loki` veri kaynağı olarak tanımlıdır |
+
+`alloy` servisi `app` konteynerinin loglarını okuyup Loki'ye gönderir. Arayüzü dışarıya açılmaz; durum ve hata logları `docker compose logs alloy` ile görülür.
+
+Grafana'da `http://localhost:3001/d/crypto-tx-guard` adresindeki `Crypto Tx Guard API – Yaşar – ESOF401` dashboard'u açılır. Dashboard, alarm kuralları ve veri kaynakları `monitoring/grafana/provisioning/` altından otomatik yüklenir; arayüzden düzenlenmez.
+
+Dashboard panelleri:
+
+1. **Transaction decisions per second:** `ALLOW`, `REVIEW` ve `BLOCK` kararlarının saniyedeki hızı (`txguard_evaluations_total`).
+2. **HTTP 5xx error ratio:** 5xx yanıtlarının tüm HTTP yanıtlarına oranı; 5xx yoksa 0 görünür.
+3. **HTTP request rate by status:** HTTP isteklerinin durum koduna göre hızı.
+4. **Request latency p95:** HTTP istek süresinin 95. yüzdelik değeri (`http_server_requests_seconds_bucket`).
+5. **Watchlist size:** Bellekteki kara liste adres sayısı (`txguard_watchlist_size`).
+6. **Log volume by level:** Loki'deki log satırlarının saniyedeki sayısı, ECS log seviyesine göre gruplanmış.
+7. **Logs by level:** `app` konteynerinin ECS JSON logları; üstteki **Log level** listesiyle `All`, `INFO`, `WARN` veya `ERROR` seçilir.
+
+Alarm kuralı (`HTTP 5xx error ratio above 5%`) Grafana'nın kendi alarm motoruyla 30 saniyede bir değerlendirilir. 5xx oranı 2 dakika boyunca %5'in üzerinde kalırsa kural `Firing` durumuna geçer. Trafik yoksa kural sessiz kalır (`OK`).
+
+Log akışı:
+
+1. `app` logları ECS JSON biçiminde standart çıktıya yazar.
+2. Grafana Alloy, Docker soketi üzerinden yalnızca `txguard.logs: "true"` etiketli konteynerlerin loglarını okur.
+3. Alloy, JSON satırındaki `log.level` ve `service.name` alanlarını Loki etiketi yapar (`level`, `service`).
+4. Loki logları `loki-data` hacminde saklar. Grafana log paneli `{service="crypto-tx-guard", level=~"$level"}` sorgusunu kullanır.
+
+Kontrol komutları:
+
+```bash
+# Prometheus hedefleri: crypto-tx-guard -> up
+curl -s http://localhost:9090/api/v1/targets
+
+# Grafana'da hazır dashboard ve alarm kuralı
+curl -s -u admin:admin "http://localhost:3001/api/search?type=dash-db"
+curl -s -u admin:admin http://localhost:3001/api/v1/provisioning/alert-rules
+
+# Loki'deki log seviyeleri ve ERROR logları
+curl -s http://localhost:3100/loki/api/v1/label/level/values
+curl -s -G http://localhost:3100/loki/api/v1/query_range \
+  --data-urlencode 'query={service="crypto-tx-guard", level="ERROR"}' --data-urlencode 'limit=5'
+```
+
+Dashboard başlığındaki ad ve öğrenci numarası `crypto-tx-guard.json` içindeki `title` alanındadır. Gerçek ad soyad ve numarayı yazmak için bu alanı düzenleyip `docker compose restart grafana` çalıştırın.
+
+## Trafik üretimi (`scripts/traffic.sh`)
+
+`scripts/traffic.sh` üç karar bandından da trafik üretir. Her istek yeni bir gönderici adresi kullanır; böylece `VELOCITY_ANOMALY` tetiklenmez. Script yalnızca `bash` ve `curl` ister; Docker Compose yığını ve yerel uygulama (`mvn spring-boot:run` veya `java -jar`) için aynıdır.
+
+| İstek | Girdi | Beklenen karar | Puan | Log seviyesi |
+|---|---|---|---|---|
+| `normal` | 100 USD temiz transfer | `ALLOW` | 100 | INFO |
+| `suspicious` | Sınırsız ERC20 approve (`UNLIMITED_ERC20_APPROVAL`) | `REVIEW` | 60 | WARN |
+| `blocked` | Kara listeli hedef + sınırsız approve + 25.000 USD | `BLOCK` | 0 | ERROR |
+
+```bash
+# Docker Compose yığını açıkken: Ctrl+C'ye kadar 2 saniyede bir tur atar
+scripts/traffic.sh
+
+# Yerelde (mvn spring-boot:run veya java -jar) 5 tur, 1 saniye aralıkla
+ROUNDS=5 INTERVAL=1 scripts/traffic.sh
+
+# Farklı adres veya port
+BASE_URL=http://localhost:8080 ROUNDS=3 scripts/traffic.sh
+```
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `BASE_URL` | `http://localhost:8080` | API adresi |
+| `ROUNDS` | `0` | Tur sayısı; `0` ise Ctrl+C'ye kadar sürer |
+| `INTERVAL` | `2` | Turlar arası bekleme (saniye) |
+
+Her tur 3 istek gönderir ve gelen kararı beklenen kararla karşılaştırır. Beklenmeyen karar varsa script çıkış kodu 1 ile biter.
+
 ## Yapılandırma
 
 `src/main/resources/application.yml` içindeki başlıca ayarlar:
@@ -163,19 +273,32 @@ curl -s -X POST http://localhost:8080/api/watchlist \
 |---|---|---|
 | `server.port` | `8080` | HTTP portu |
 | `management.endpoints.web.exposure.include` | `health,prometheus` | Açılan Actuator uçları |
+| `management.metrics.distribution.percentiles-histogram.http.server.requests` | `true` | HTTP gecikme histogramı; p95 paneli için gerekli |
 | `logging.structured.format.console` | `ecs` | Konsol loglarının ECS JSON biçimi |
 | `txguard.threat-intel.path` | `classpath:threat-intel.json` | Tehdit istihbaratı dosyası |
 | `txguard.velocity.window-seconds` | `60` | Hız kuralı penceresi (saniye) |
 | `txguard.velocity.max-attempts` | `5` | `VELOCITY_ANOMALY` için gereken deneme sayısı |
 | `txguard.student-id` | `${STUDENT_ID:ESOF401}` | `GET /health` yanıtındaki `studentId` |
 
-Ortam değişkenleri için şablon `.env.example` dosyasındadır. Değerler ortam değişkeni olarak verilir:
+Ortam değişkenleri için şablon `.env.example` dosyasındadır. Yerelde değerler komut satırından verilir:
 
 ```bash
 STUDENT_ID=20251234 mvn spring-boot:run
 ```
 
-Gerçek `.env` dosyası `.gitignore` ile dışlanmıştır ve repoya commit edilmez. Docker Compose eklendiğinde `.env` dosyası doğrudan Compose tarafından okunacaktır.
+`docker compose` ise proje kökündeki `.env` dosyasını otomatik okur:
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `STUDENT_ID` | `ESOF401` | `GET /health` yanıtındaki `studentId`; Compose `app` servisine aktarılır |
+| `APP_PORT` | `8080` | Compose'da `app` servisinin host portu |
+| `PROMETHEUS_PORT` | `9090` | Compose'da `prometheus` servisinin host portu |
+| `GRAFANA_PORT` | `3001` | Compose'da `grafana` servisinin host portu (konteyner içi port 3000) |
+| `GRAFANA_ADMIN_USER` | `admin` | Grafana yerel yönetici kullanıcısı |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana yerel yönetici parolası; yalnızca yerel kullanım içindir |
+| `LOKI_PORT` | `3100` | Compose'da `loki` servisinin host portu |
+
+Gerçek `.env` dosyası `.gitignore` ile dışlanmıştır ve repoya commit edilmez.
 
 ## Testler
 
@@ -190,6 +313,19 @@ Testler dış servis gerektirmez; `threat-intel.json` sınıf yolundan okunur. K
 - `TxEvaluationService`: puanlama, veto, tek ve birleşik bulgular, doğrulama katmanı
 - MockMvc ile 4 endpoint (`/health`, `POST /api/tx/evaluate`, `GET` ve `POST /api/watchlist`)
 
+## CI/CD hattı
+
+`.github/workflows/ci.yml` şu olaylarda çalışır: `main` dalına push, `main` dalına pull request ve elle tetikleme (`workflow_dispatch`).
+
+Adımlar tek iş (job) içinde sırayla çalışır:
+
+1. **Build:** JDK 21 (Temurin) kurulur, Maven bağımlılıkları önbelleğe alınır ve `mvn -B compile` çalışır.
+2. **Test:** `mvn -B test` ile tüm birim ve MockMvc testleri çalışır.
+3. **Package:** Docker imajı `ghcr.io/<owner>/<repo>:<commit-sha>` ve `:latest` etiketleriyle derlenir. JAR, Dockerfile'ın derleme aşamasında üretilir.
+4. **GHCR push:** Yalnızca `main` dalında çalışır. `GITHUB_TOKEN` ile `ghcr.io` girişi yapılır (`packages: write` izni) ve iki etiket birlikte gönderilir. Pull request'lerde imaj yalnızca derlenir, push edilmez.
+
+Repoda saklı sır yoktur. İmaj adı `ghcr.io/<owner>/<repo>` biçimindedir ve küçük harfe çevrilir.
+
 ## Tehdit istihbaratı
 
 `src/main/resources/threat-intel.json` iki liste içerir: `blacklist` (kara liste) ve `verifiedProtocols` (doğrulanmış protokoller). Uygulama açılışta dosyayı yükler, adresleri küçük harfe çevirir ve doğrular. Geçersiz adres varsa uygulama başlamaz.
@@ -200,7 +336,21 @@ Dosyadaki kayıtlar yerel ve sentetiktir (ör. `Known Wallet Drainer (Local Thre
 
 ```text
 .
-├── docs/                              # Mimari ve planlama raporu
+├── .github/workflows/ci.yml           # Build → Test → Package (Docker imajı) → GHCR push
+├── docs/
+│   ├── ESOF401_Mimari_Raporu_Crypto_Tx_Guard_API.md  # Mimari ve planlama raporu
+│   └── evidence/                      # Kanıt ekran görüntüleri
+├── monitoring/
+│   ├── prometheus/prometheus.yml             # app:8080/actuator/prometheus scrape ayarı
+│   ├── loki/loki-config.yml                  # Loki depolama ve şema ayarı
+│   ├── alloy/config.alloy                    # app loglarını Loki'ye gönderen ajan
+│   └── grafana/provisioning/
+│       ├── datasources/prometheus.yml        # Prometheus veri kaynağı
+│       ├── datasources/loki.yml              # Loki veri kaynağı
+│       ├── dashboards/dashboards.yml         # Dashboard sağlayıcı
+│       ├── dashboards/crypto-tx-guard.json   # 7 panelli dashboard
+│       └── alerting/rules.yml                # 5xx hata oranı alarm kuralı
+├── scripts/traffic.sh                 # Normal (ALLOW), şüpheli (REVIEW) ve engelli (BLOCK) trafik
 ├── src/main/java/com/esof401/txguard/
 │   ├── TxGuardApplication.java
 │   ├── controller/                    # 4 endpoint ve hata yönetimi
@@ -213,6 +363,9 @@ Dosyadaki kayıtlar yerel ve sentetiktir (ör. `Known Wallet Drainer (Local Thre
 ├── src/test/java/com/esof401/txguard/  # Birim ve MockMvc testleri
 ├── .env.example                       # Ortam değişkeni şablonu (gerçek sır içermez)
 ├── .gitignore
+├── Dockerfile                         # Multi-stage: Maven + JDK 21 derleme, Temurin 21 JRE Alpine çalışma
+├── .dockerignore
+├── docker-compose.yml                 # app, prometheus, grafana, loki ve alloy servisleri
 ├── pom.xml
 └── README.md
 ```
@@ -224,15 +377,28 @@ Dosyadaki kayıtlar yerel ve sentetiktir (ör. `Known Wallet Drainer (Local Thre
 - **Silme ve güncelleme ucu yoktur:** Yalnızca listeleme ve ekleme uçları vardır.
 - **Zincir üstü veri okunmaz:** Adres, bakiye veya sözleşme doğrulaması harici bir RPC ile yapılmaz. Tüm analiz yerel dosya ve kurallarla çalışır.
 - **Tehdit listesi yereldir:** Kara liste ve doğrulanmış protokol listesi gerçek zamanlı bir kaynaktan gelmez.
+- **Log saklama:** Loki tek düğüm olarak çalışır ve logları `loki-data` Docker hacminde saklar. `docker compose down -v` hacimleri ve logları siler.
 
 ## Güvenlik
 
 - Repoda parola, API anahtarı veya erişim token'ı yoktur. `.env` dosyaları `.gitignore` ile dışlanmıştır. `.env.example` yalnızca örnek değer içerir.
-- CI hattı eklendiğinde kimlik bilgileri GitHub Secrets ve `GITHUB_TOKEN` üzerinden kullanılacaktır.
+- CI hattı GHCR'ye giriş ve push için deponun kendi `GITHUB_TOKEN` değerini kullanır. Repoda saklı parola veya token yoktur.
+- Grafana'nın yerel yönetici hesabı varsayılan olarak `admin` / `admin` değerlerini kullanır. Bu hesap yalnızca yerel gösterim içindir. Başka bir değer için `.env` dosyasında `GRAFANA_ADMIN_PASSWORD` tanımlayın.
 - Bir güvenlik açığı veya yanlış yapılandırma bulursanız lütfen bir issue açın.
+
+## Kanıt ekran görüntüleri
+
+`docs/evidence/` klasöründe teslim için toplanan ekran görüntüleri vardır:
+
+| Dosya | İçerik |
+|---|---|
+| `01-grafana-dashboard.png` | Grafana dashboard'u; başlıkta ad ve öğrenci numarası, 7 panel canlı veriyle |
+| `02-prometheus-targets.png` | Prometheus Targets; `crypto-tx-guard` hedefi `UP` |
+| `03-loki-log-search.png` | Grafana Explore'da Loki log araması (`ERROR` ve `WARN` logları) |
+| `04-github-actions.png` | GitHub Actions CI koşusu (Build → Test → Package → GHCR push) |
 
 ## Yol haritası
 
-- **2. Hafta:** Multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml` (`app` servisi `build: .` ile derlenir; GHCR imajı isteğe bağlı `image:` alanıyla kullanılabilir) ve GitHub Actions `ci.yml` (Build → Test → Package + GHCR push).
-- **3. Hafta:** Prometheus + Grafana (scrape, en az 2 panelli dashboard, alarm kuralı), Grafana Alloy + Loki ile loglama (bonus), `scripts/traffic.sh` ve kanıt ekran görüntüleri.
-- **4. Hafta:** Final Word raporu (mimari diyagram, konfigürasyon açıklamaları, kanıtlar, sorunlar ve dersler) ve temiz klon ile tekrarlanabilirlik testi.
+- **2. Hafta (tamamlandı):** Multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml` (`app` servisi) ve GitHub Actions `ci.yml` (Build → Test → Package → GHCR push).
+- **3. Hafta (tamamlandı):** Prometheus + Grafana (scrape, 7 panelli dashboard, 5xx hata oranı alarm kuralı), Grafana Alloy + Loki loglama (bonus; dashboard'da level bazlı log paneli) ve `scripts/traffic.sh` (normal, şüpheli ve engelli trafik).
+- **4. Hafta (devam ediyor):** Kanıt ekran görüntüleri `docs/evidence/` klasöründe toplandı. Sırada mimari diyagram, final Word raporu (konfigürasyon açıklamaları, kanıtlar, sorunlar ve dersler) ve temiz klon ile tekrarlanabilirlik testi var.

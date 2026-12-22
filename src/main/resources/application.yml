@@ -17,6 +17,10 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+    distribution:
+      # Publish latency buckets so Grafana can draw the p95 latency panel.
+      percentiles-histogram:
+        http.server.requests: true
 
 # Structured JSON logs (ECS format), read by Grafana Alloy and sent to Loki.
 logging:

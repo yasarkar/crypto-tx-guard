@@ -1,0 +1,23 @@
+# Version control and tooling
+.git
+.gitignore
+.freebuff
+.cloud-attachments
+
+# Build output and local environment files
+target
+.env
+.env.*
+
+# IDE and editor files
+.idea
+.vscode
+*.iml
+
+# Files that are not needed in the image
+docs
+README.md
+.github
+docker-compose.yml
+Dockerfile
+.dockerignore

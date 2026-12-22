@@ -1,0 +1,47 @@
+apiVersion: 1
+
+# Grafana unified alerting rules, loaded at startup.
+# Rule: HTTP 5xx error ratio above 5% for 2 minutes.
+groups:
+  - orgId: 1
+    name: crypto-tx-guard-errors
+    folder: Crypto Tx Guard
+    interval: 30s
+    rules:
+      - uid: crypto-tx-guard-http-5xx-ratio
+        title: HTTP 5xx error ratio above 5%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                (sum(rate(http_server_requests_seconds_count{status=~"5.."}[1m]))
+                or vector(0))
+                / sum(rate(http_server_requests_seconds_count[1m]))
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: HTTP 5xx error ratio is above 5%.
+          description: The share of HTTP responses with a 5xx status stayed above 5% for 2 minutes.

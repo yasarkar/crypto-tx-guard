@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+
+# Scrapes the Spring Boot Actuator Prometheus endpoint over the Compose network.
+scrape_configs:
+  - job_name: crypto-tx-guard
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8080"]
