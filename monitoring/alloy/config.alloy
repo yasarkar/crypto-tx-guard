@@ -37,6 +37,13 @@ loki.process "app" {
     }
   }
 
+  // Student identity is attached to every log stream for evidence screenshots.
+  stage.static_labels {
+    values = {
+      student = "Yaşar KAR - 20222022429",
+    }
+  }
+
   forward_to = [loki.write.default.receiver]
 }
 

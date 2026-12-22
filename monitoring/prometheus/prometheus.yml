@@ -7,3 +7,5 @@ scrape_configs:
     metrics_path: /actuator/prometheus
     static_configs:
       - targets: ["app:8080"]
+        labels:
+          student: "Yaşar KAR - 20222022429"

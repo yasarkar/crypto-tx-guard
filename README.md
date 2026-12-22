@@ -215,8 +215,8 @@ Log akışı:
 
 1. `app` logları ECS JSON biçiminde standart çıktıya yazar.
 2. Grafana Alloy, Docker soketi üzerinden yalnızca `txguard.logs: "true"` etiketli konteynerlerin loglarını okur.
-3. Alloy, JSON satırındaki `log.level` ve `service.name` alanlarını Loki etiketi yapar (`level`, `service`).
-4. Loki logları `loki-data` hacminde saklar. Grafana log paneli `{service="crypto-tx-guard", level=~"$level"}` sorgusunu kullanır.
+3. Alloy, JSON satırındaki `log.level` ve `service.name` alanlarını Loki etiketi yapar (`level`, `service`). Ayrıca her log akışına sabit `student` etiketi ekler (`Yaşar KAR - 20222022429`).
+4. Loki logları `loki-data` hacminde saklar. Grafana log paneli `{service="crypto-tx-guard", level=~"$level"}` sorgusunu kullanır. Prometheus `crypto-tx-guard` hedefi de aynı `student` etiketini taşır.
 
 Kontrol komutları:
 
