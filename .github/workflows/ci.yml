@@ -1,4 +1,4 @@
-name: CI
+name: "CI – Yaşar KAR – 20222022429"
 
 on:
   push:
