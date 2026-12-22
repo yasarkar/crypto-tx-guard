@@ -8,6 +8,12 @@ Servis harici bir RPC düğümüne, ücretli API anahtarına veya veritabanına 
 
 Mimari ve planlama raporu: [docs/ESOF401_Mimari_Raporu_Crypto_Tx_Guard_API.md](docs/ESOF401_Mimari_Raporu_Crypto_Tx_Guard_API.md)
 
+## Mimari
+
+![Crypto Tx Guard API mimari diyagramı](docs/architecture-diagram.png)
+
+Diyagram; GitHub Actions ve GHCR akışını, Docker Compose içindeki beş servisi (app, prometheus, grafana, loki, alloy) ve kod, metrik, log yolunu gösterir. Vektör kaynak: [`docs/architecture-diagram.svg`](docs/architecture-diagram.svg); Word raporu için PNG kopyası: [`docs/architecture-diagram.png`](docs/architecture-diagram.png).
+
 ## Kullanılan teknolojiler
 
 - Java 21, Spring Boot 3.5.4 (Web, Validation, Actuator)
@@ -339,6 +345,8 @@ Dosyadaki kayıtlar yerel ve sentetiktir (ör. `Known Wallet Drainer (Local Thre
 ├── .github/workflows/ci.yml           # Build → Test → Package (Docker imajı) → GHCR push
 ├── docs/
 │   ├── ESOF401_Mimari_Raporu_Crypto_Tx_Guard_API.md  # Mimari ve planlama raporu
+│   ├── architecture-diagram.svg       # Mimari diyagram (vektör kaynak)
+│   ├── architecture-diagram.png       # Mimari diyagram (Word raporu için PNG)
 │   └── evidence/                      # Kanıt ekran görüntüleri
 ├── monitoring/
 │   ├── prometheus/prometheus.yml             # app:8080/actuator/prometheus scrape ayarı
@@ -401,4 +409,4 @@ Dosyadaki kayıtlar yerel ve sentetiktir (ör. `Known Wallet Drainer (Local Thre
 
 - **2. Hafta (tamamlandı):** Multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml` (`app` servisi) ve GitHub Actions `ci.yml` (Build → Test → Package → GHCR push).
 - **3. Hafta (tamamlandı):** Prometheus + Grafana (scrape, 7 panelli dashboard, 5xx hata oranı alarm kuralı), Grafana Alloy + Loki loglama (bonus; dashboard'da level bazlı log paneli) ve `scripts/traffic.sh` (normal, şüpheli ve engelli trafik).
-- **4. Hafta (devam ediyor):** Kanıt ekran görüntüleri `docs/evidence/` klasöründe toplandı. Sırada mimari diyagram, final Word raporu (konfigürasyon açıklamaları, kanıtlar, sorunlar ve dersler) ve temiz klon ile tekrarlanabilirlik testi var.
+- **4. Hafta (devam ediyor):** Mimari diyagram `docs/architecture-diagram.svg` olarak eklendi; PNG kopyası `docs/architecture-diagram.png`. Kanıt ekran görüntüleri `docs/evidence/` klasöründe toplandı. Sırada final Word raporu (konfigürasyon açıklamaları, kanıtlar, sorunlar ve dersler) ve temiz klon ile tekrarlanabilirlik testi var.

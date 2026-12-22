@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="985" viewBox="0 0 1600 985" role="img" aria-label="Crypto Tx Guard API mimari diyagramı: GitHub Actions, GHCR, Docker Compose servisleri, Prometheus, Grafana, Loki ve Alloy akışı">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; fill: #1e293b; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; fill: #475569; }
+      .legend { font-size: 11.5px; fill: #334155; }
+      .panel-title { font-size: 14px; font-weight: 700; }
+      .box-title { font-size: 13.5px; font-weight: 700; }
+      .box-sub { font-size: 11.5px; }
+      .small { font-size: 10.5px; }
+      .label { font-size: 10.5px; fill: #334155; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .label-strong { font-size: 11px; font-weight: 600; fill: #0c4a6e; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .flow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .flow-dashed { stroke: #6d28d9; stroke-width: 2; fill: none; stroke-dasharray: 7 5; marker-end: url(#arrow); }
+      .box { rx: 10; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="985" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="40" y="48" class="title">Crypto Tx Guard API – Mimari Diyagram</text>
+  <text x="40" y="76" class="subtitle">Yaşar KAR – 20222022429 • ESOF401 – Software Deployment and Maintenance • 4 haftalık final projesi</text>
+
+  <!-- Legend -->
+  <rect x="40" y="91" width="12" height="12" rx="3" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="58" y="102" class="legend">CI/CD (GitHub Actions, GHCR)</text>
+  <rect x="280" y="91" width="12" height="12" rx="3" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="298" y="102" class="legend">Docker / Uygulama (Packaging)</text>
+  <rect x="520" y="91" width="12" height="12" rx="3" fill="#ffedd5" stroke="#c2410c"/>
+  <text x="538" y="102" class="legend">İzleme (Prometheus + Grafana)</text>
+  <rect x="765" y="91" width="12" height="12" rx="3" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="783" y="102" class="legend">Loglama (Alloy + Loki)</text>
+  <rect x="960" y="91" width="12" height="12" rx="3" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="978" y="102" class="legend">Dış istemci</text>
+  <line x1="1090" y1="97" x2="1130" y2="97" class="flow-dashed"/>
+  <text x="1138" y="102" class="legend">Alternatif GHCR imajı</text>
+
+  <!-- ===================== CI/CD panel ===================== -->
+  <rect x="40" y="120" width="1520" height="185" rx="14" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="62" y="146" class="panel-title" fill="#5b21b6">CI/CD – GitHub</text>
+  <text x="1540" y="146" class="box-sub" fill="#6d28d9" text-anchor="end">Kaynak: .github/workflows/ci.yml • iş akışı: CI – Yaşar KAR – 20222022429</text>
+
+  <!-- Repo box -->
+  <rect x="70" y="165" width="260" height="105" class="box" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="86" y="190" class="box-title" fill="#4c1d95">GitHub Deposu (public)</text>
+  <text x="86" y="212" class="box-sub" fill="#3b0764">main dalı • kod, testler, Dockerfile</text>
+  <text x="86" y="231" class="box-sub" fill="#3b0764">monitoring/ + docker-compose.yml</text>
+  <text x="86" y="250" class="box-sub" fill="#3b0764">.env.example • README.md</text>
+
+  <!-- Actions box -->
+  <rect x="430" y="160" width="470" height="115" class="box" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="446" y="186" class="box-title" fill="#4c1d95">GitHub Actions – CI</text>
+  <text x="446" y="208" class="box-sub" fill="#3b0764">1) Build: mvn -B compile  →  2) Test: mvn -B test</text>
+  <text x="446" y="227" class="box-sub" fill="#3b0764">3) Package: docker build  →  4) Push: GHCR (main)</text>
+  <text x="446" y="246" class="box-sub" fill="#3b0764">GITHUB_TOKEN • tetikleyiciler: push, PR, workflow_dispatch</text>
+  <text x="446" y="263" class="small" fill="#6d28d9">İş akışı adı: CI – Yaşar KAR – 20222022429</text>
+
+  <!-- GHCR box -->
+  <rect x="1010" y="165" width="380" height="105" class="box" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="1026" y="190" class="box-title" fill="#4c1d95">GHCR – Konteyner İmajı</text>
+  <text x="1026" y="212" class="box-sub" fill="#3b0764">ghcr.io/yasarkar/crypto-tx-guard</text>
+  <text x="1026" y="231" class="box-sub" fill="#3b0764">:latest ve :&lt;commit-sha&gt; etiketleri</text>
+  <text x="1026" y="250" class="box-sub" fill="#3b0764">main dalına push edilince güncellenir</text>
+
+  <!-- Repo -> Actions -->
+  <line x1="330" y1="215" x2="424" y2="215" class="flow"/>
+  <text x="378" y="205" class="label" text-anchor="middle">push / PR</text>
+  <!-- Actions -> GHCR -->
+  <line x1="900" y1="215" x2="1004" y2="215" class="flow"/>
+  <text x="952" y="205" class="label" text-anchor="middle">main ise push</text>
+
+  <!-- ===================== Docker Compose panel ===================== -->
+  <rect x="40" y="350" width="1520" height="580" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="62" y="382" class="panel-title" fill="#0f172a">Docker Engine – tek makine (docker compose)</text>
+  <text x="1540" y="382" class="box-sub" fill="#475569" text-anchor="end">5 servis aynı ağda: app, prometheus, grafana, loki, alloy</text>
+  <text x="1540" y="400" class="small" fill="#475569" text-anchor="end">app etiketi: txguard.logs="true" • app imajı: build: . (Dockerfile) veya GHCR imajı</text>
+
+  <!-- CI/CD -> app arrows -->
+  <line x1="500" y1="275" x2="500" y2="429" class="flow"/>
+  <text x="488" y="324" class="label-strong" text-anchor="end">docker compose up -d --build</text>
+  <text x="488" y="339" class="label" text-anchor="end">(Dockerfile → app imajı)</text>
+  <polyline points="1200,270 1200,322 640,322 640,429" class="flow-dashed"/>
+  <text x="920" y="314" class="label" fill="#6d28d9" text-anchor="middle">alternatif: image: ghcr.io/yasarkar/crypto-tx-guard:latest</text>
+
+  <!-- Client box -->
+  <rect x="70" y="470" width="195" height="115" class="box" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="167" y="495" class="box-title" fill="#1f2937" text-anchor="middle">Dış İstemci</text>
+  <text x="167" y="516" class="box-sub" fill="#374151" text-anchor="middle">cüzdan / dApp</text>
+  <text x="167" y="535" class="box-sub" fill="#374151" text-anchor="middle">scripts/traffic.sh</text>
+  <text x="167" y="554" class="small" fill="#4b5563" text-anchor="middle">ALLOW • REVIEW • BLOCK</text>
+  <!-- Client -> app -->
+  <line x1="265" y1="525" x2="384" y2="525" class="flow"/>
+  <text x="325" y="514" class="label" text-anchor="middle">HTTP :8080</text>
+
+  <!-- App box -->
+  <rect x="390" y="435" width="270" height="180" class="box" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="405" y="461" class="box-title" fill="#075985">app – Crypto Tx Guard API</text>
+  <text x="645" y="461" class="small" fill="#0369a1" text-anchor="end">host :8080</text>
+  <text x="405" y="484" class="box-sub" fill="#0c4a6e">Java 21 • Spring Boot 3.5.4</text>
+  <text x="405" y="503" class="box-sub" fill="#0c4a6e">POST /api/tx/evaluate • /api/watchlist</text>
+  <text x="405" y="522" class="box-sub" fill="#0c4a6e">GET /health • 4 katman • 6 kural</text>
+  <text x="405" y="541" class="box-sub" fill="#0c4a6e">Actuator: /actuator/prometheus</text>
+  <text x="405" y="560" class="box-sub" fill="#0c4a6e">ECS JSON log → stdout</text>
+  <text x="405" y="579" class="box-sub" fill="#0c4a6e">studentId: 20222022429</text>
+  <text x="405" y="598" class="small" fill="#0369a1">sağlık kontrolü: /health (healthcheck)</text>
+
+  <!-- Prometheus box -->
+  <rect x="800" y="420" width="270" height="160" class="box" fill="#ffedd5" stroke="#c2410c"/>
+  <text x="815" y="446" class="box-title" fill="#9a3412">prometheus</text>
+  <text x="1055" y="446" class="small" fill="#c2410c" text-anchor="end">host :9090</text>
+  <text x="815" y="469" class="box-sub" fill="#7c2d12">scrape: app:8080/actuator/prometheus</text>
+  <text x="815" y="488" class="box-sub" fill="#7c2d12">scrape_interval: 5s</text>
+  <text x="815" y="507" class="box-sub" fill="#7c2d12">job: crypto-tx-guard</text>
+  <text x="815" y="526" class="box-sub" fill="#7c2d12">hedef etiketi: student =</text>
+  <text x="815" y="545" class="box-sub" fill="#7c2d12">"Yaşar KAR - 20222022429"</text>
+  <text x="815" y="564" class="small" fill="#9a3412">txguard_* ve http_server_* metrikleri</text>
+
+  <!-- App -> Prometheus -->
+  <line x1="660" y1="505" x2="794" y2="505" class="flow"/>
+  <text x="730" y="466" class="label" text-anchor="middle">scrape</text>
+  <text x="730" y="479" class="label" text-anchor="middle">/actuator/prometheus</text>
+  <text x="730" y="492" class="label" text-anchor="middle">her 5 sn</text>
+
+  <!-- Alloy box -->
+  <rect x="390" y="700" width="270" height="170" class="box" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="405" y="726" class="box-title" fill="#115e59">alloy – Grafana Alloy</text>
+  <text x="645" y="726" class="small" fill="#0f766e" text-anchor="end">host portu yok</text>
+  <text x="405" y="748" class="box-sub" fill="#134e4a">Docker soketi → app loglarını okur</text>
+  <text x="405" y="767" class="box-sub" fill="#134e4a">filtre: txguard.logs="true"</text>
+  <text x="405" y="786" class="box-sub" fill="#134e4a">JSON alanları → Loki etiketleri:</text>
+  <text x="405" y="805" class="box-sub" fill="#134e4a">level, service, student</text>
+  <text x="405" y="824" class="box-sub" fill="#134e4a">student = "Yaşar KAR - 20222022429"</text>
+  <text x="405" y="843" class="box-sub" fill="#134e4a">loki.write → http://loki:3100</text>
+  <text x="405" y="861" class="small" fill="#0f766e">tek yapılandırma: config.alloy</text>
+
+  <!-- App -> Alloy -->
+  <line x1="525" y1="615" x2="525" y2="694" class="flow"/>
+  <text x="537" y="646" class="label-strong">stdout: ECS JSON log</text>
+  <text x="537" y="660" class="label">(Alloy Docker soketinden okur)</text>
+
+  <!-- Loki box -->
+  <rect x="800" y="680" width="270" height="150" class="box" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="815" y="706" class="box-title" fill="#115e59">loki</text>
+  <text x="1055" y="706" class="small" fill="#0f766e" text-anchor="end">host :3100</text>
+  <text x="815" y="729" class="box-sub" fill="#134e4a">log deposu • tek düğüm</text>
+  <text x="815" y="748" class="box-sub" fill="#134e4a">şema: tsdb/v13 • dosya sistemi</text>
+  <text x="815" y="767" class="box-sub" fill="#134e4a">hacim: loki-data</text>
+  <text x="815" y="786" class="box-sub" fill="#134e4a">LogQL sorgularına yanıt verir</text>
+  <text x="815" y="805" class="box-sub" fill="#134e4a">Grafana veri kaynağı: Loki (uid: loki)</text>
+
+  <!-- Alloy -> Loki -->
+  <line x1="660" y1="765" x2="794" y2="750" class="flow"/>
+  <text x="727" y="744" class="label" text-anchor="middle">push :3100</text>
+
+  <!-- Grafana box -->
+  <rect x="1180" y="420" width="350" height="215" class="box" fill="#ffedd5" stroke="#c2410c"/>
+  <text x="1195" y="446" class="box-title" fill="#9a3412">grafana</text>
+  <text x="1515" y="446" class="small" fill="#c2410c" text-anchor="end">host :3001</text>
+  <text x="1195" y="469" class="box-sub" fill="#7c2d12">Veri kaynakları: prometheus, loki</text>
+  <text x="1195" y="488" class="box-sub" fill="#7c2d12">Dashboard: 7 panel • uid: crypto-tx-guard</text>
+  <text x="1195" y="507" class="box-sub" fill="#7c2d12">Başlıkta ad ve öğrenci numarası görünür</text>
+  <text x="1195" y="526" class="box-sub" fill="#7c2d12">Paneller: kararlar, hata oranı, istek hızı,</text>
+  <text x="1195" y="545" class="box-sub" fill="#7c2d12">p95 gecikme, watchlist, log hacmi, loglar</text>
+  <text x="1195" y="564" class="box-sub" fill="#7c2d12">Alarm: HTTP 5xx oranı &gt; %5, 2 dk boyunca</text>
+  <text x="1195" y="583" class="box-sub" fill="#7c2d12">30 sn'de bir değerlendirilir</text>
+  <text x="1195" y="602" class="box-sub" fill="#7c2d12">Provisioning: datasources, dashboards,</text>
+  <text x="1195" y="621" class="box-sub" fill="#7c2d12">alerting (arayüzden düzenlenmez)</text>
+
+  <!-- Prometheus -> Grafana -->
+  <line x1="1070" y1="470" x2="1174" y2="470" class="flow"/>
+  <text x="1125" y="460" class="label" text-anchor="middle">PromQL</text>
+  <!-- Loki -> Grafana -->
+  <line x1="1070" y1="730" x2="1174" y2="605" class="flow"/>
+  <text x="1126" y="670" class="label" text-anchor="middle">LogQL</text>
+
+  <!-- Identity note -->
+  <rect x="1180" y="670" width="350" height="195" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1195" y="694" class="box-title" fill="#334155" style="font-size:12.5px">Öğrenci kimliği (kanıt)</text>
+  <text x="1195" y="715" class="small" fill="#475569">Dashboard başlığı:</text>
+  <text x="1195" y="730" class="small" fill="#475569">Crypto Tx Guard API – Yaşar KAR – 20222022429</text>
+  <text x="1195" y="749" class="small" fill="#475569">/health → studentId: 20222022429</text>
+  <text x="1195" y="768" class="small" fill="#475569">Prometheus ve Loki etiketi:</text>
+  <text x="1195" y="783" class="small" fill="#475569">student="Yaşar KAR - 20222022429"</text>
+  <text x="1195" y="802" class="small" fill="#475569">CI iş akışı: CI – Yaşar KAR – 20222022429</text>
+  <text x="1195" y="821" class="small" fill="#475569">Docker imajı: crypto-tx-guard:local</text>
+  <text x="1195" y="840" class="small" fill="#475569">Konteyner kullanıcısı: app (kök değil)</text>
+
+  <!-- Footer -->
+  <text x="40" y="958" class="small" fill="#64748b">Kaynak: Dockerfile • docker-compose.yml • .github/workflows/ci.yml • monitoring/prometheus/prometheus.yml • monitoring/alloy/config.alloy • monitoring/loki/loki-config.yml • monitoring/grafana/provisioning/</text>
+</svg>
