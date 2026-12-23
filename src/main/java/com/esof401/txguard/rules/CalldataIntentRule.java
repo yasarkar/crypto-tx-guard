@@ -31,11 +31,11 @@ public class CalldataIntentRule implements RiskRule {
         CalldataParser.Analysis analysis = CalldataParser.analyze(request.calldata());
         if (analysis.unlimitedErc20Approve()) {
             return List.of(RuleFinding.penalty(name(), SIGNAL_UNLIMITED_ERC20_APPROVAL, 40,
-                    "approve cagrisi MAX_UINT256 ile sinirsiz harcama izni veriyor"));
+                    "approve call grants unlimited spending allowance with MAX_UINT256"));
         }
         if (analysis.fullNftApproval()) {
             return List.of(RuleFinding.penalty(name(), SIGNAL_NFT_FULL_APPROVAL, 50,
-                    "setApprovalForAll cagrisi tum NFT koleksiyonu icin yetki veriyor"));
+                    "setApprovalForAll call grants approval for the entire NFT collection"));
         }
         return List.of();
     }
