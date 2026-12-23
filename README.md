@@ -408,6 +408,7 @@ The `docs/evidence/` folder contains the screenshots collected for submission:
 
 ## Roadmap
 
+- **Week 1 (completed):** Spring Boot project, 4 endpoints, 6 rule classes, address normalization, structured JSON logging, unit and MockMvc tests, `.gitignore`, `.env.example`, and `README.md`.
 - **Week 2 (completed):** Multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml` (`app` service), and the GitHub Actions `ci.yml` workflow (Build → Test → Package → GHCR push).
 - **Week 3 (completed):** Prometheus + Grafana (scrape, 7-panel dashboard, 5xx error ratio alert rule), Grafana Alloy + Loki logging (bonus; log panel by level in the dashboard), and `scripts/traffic.sh` (normal, suspicious, and blocked traffic).
 - **Week 4 (completed):** The architecture diagram was added as `docs/architecture-diagram.svg` with a PNG copy at `docs/architecture-diagram.png`; evidence screenshots were collected in `docs/evidence/`. A clean-clone reproducibility test was performed. The final Word report was added as `Yasar_KAR_20222022429_ESOF401_Final.docx` (configuration explanations, evidence, issues, and lessons learned).
