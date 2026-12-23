@@ -82,7 +82,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.triggeredRules[1]").value("UNLIMITED_ERC20_APPROVAL"))
                 .andExpect(jsonPath("$.triggeredRules[2]").value("HIGH_VALUE"))
                 .andExpect(jsonPath("$.recommendation")
-                        .value("Islem engellendi: Hedef adres bilinen oltalama/drainer kara listesinde yer aliyor."))
+                        .value("Transaction blocked: the destination address is on the known phishing/drainer blacklist."))
                 .andExpect(jsonPath("$.evaluatedAt").isNotEmpty());
     }
 
@@ -97,7 +97,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.detectedIntent").value("NATIVE_TRANSFER"))
                 .andExpect(jsonPath("$.triggeredRules", hasSize(0)))
                 .andExpect(jsonPath("$.addressLabel").doesNotExist())
-                .andExpect(jsonPath("$.recommendation").value("Temiz islem: risk bulgusu yok."));
+                .andExpect(jsonPath("$.recommendation").value("Clean transaction: no risk findings."));
     }
 
     @Test
@@ -185,14 +185,14 @@ class ApiIntegrationTest {
         mockMvc.perform(post("/api/tx/evaluate").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", startsWith("fromAddress:")))
-                .andExpect(jsonPath("$.message", containsString("zorunlu alan")));
+                .andExpect(jsonPath("$.message", containsString("required field")));
     }
 
     @Test
     void evaluateRejectsMalformedJson() throws Exception {
         mockMvc.perform(post("/api/tx/evaluate").contentType(MediaType.APPLICATION_JSON).content("{bad"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", startsWith("Istek govdesi okunamadi")));
+                .andExpect(jsonPath("$.message", startsWith("Request body could not be read")));
     }
 
     // --- GET /api/watchlist and POST /api/watchlist ---
@@ -259,6 +259,6 @@ class ApiIntegrationTest {
         mockMvc.perform(post("/api/watchlist").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", startsWith("address:")))
-                .andExpect(jsonPath("$.message", containsString("zorunlu alan")));
+                .andExpect(jsonPath("$.message", containsString("required field")));
     }
 }

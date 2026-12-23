@@ -32,11 +32,11 @@ public class SelfOrZeroTransferRule implements RiskRule {
         }
         if (from != null && from.equals(to)) {
             return List.of(RuleFinding.penalty(name(), SIGNAL, 25,
-                    "Gonderen ve alici adresi ayni (kendi kendine transfer)"));
+                    "Sender and recipient are the same address (self-transfer)"));
         }
         if (ZERO_ADDRESS.equals(to)) {
             return List.of(RuleFinding.penalty(name(), SIGNAL, 25,
-                    "Sifir adresine transfer (burn adresi)"));
+                    "Transfer to the zero address (burn address)"));
         }
         return List.of();
     }

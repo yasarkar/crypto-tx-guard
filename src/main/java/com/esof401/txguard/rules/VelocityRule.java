@@ -42,7 +42,7 @@ public class VelocityRule implements RiskRule {
         int attempts = velocityTracker.record(from, Instant.now());
         if (attempts >= maxAttempts) {
             return List.of(RuleFinding.penalty(name(), SIGNAL, 35,
-                    "Ayni gondericiden kisa surede cok sayida islem denemesi: " + attempts + " deneme"));
+                    "Too many transaction attempts from the same sender in a short period: " + attempts + " attempts"));
         }
         return List.of();
     }

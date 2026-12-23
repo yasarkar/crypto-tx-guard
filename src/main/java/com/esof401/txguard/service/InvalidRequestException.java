@@ -12,6 +12,6 @@ public class InvalidRequestException extends RuntimeException {
 
     public static InvalidRequestException invalidAddress(String field) {
         return new InvalidRequestException(
-                field + ": gecerli bir EVM adresi olmalidir (0x + 40 hex karakter)");
+                field + ": must be a valid EVM address (0x + 40 hex characters)");
     }
 }

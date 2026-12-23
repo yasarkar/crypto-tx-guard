@@ -71,7 +71,7 @@ class TxEvaluationServiceTest {
         assertTrue(response.triggeredRules().isEmpty());
         assertEquals("NATIVE_TRANSFER", response.detectedIntent());
         assertNull(response.addressLabel());
-        assertEquals("Temiz islem: risk bulgusu yok.", response.recommendation());
+        assertEquals("Clean transaction: no risk findings.", response.recommendation());
         assertTrue(response.evaluationId().matches("txg-[0-9a-f]{8}"));
         assertNotNull(response.evaluatedAt());
         assertEquals(0, response.evaluatedAt().getNano());
@@ -87,7 +87,7 @@ class TxEvaluationServiceTest {
         assertEquals("Known Wallet Drainer (Local Threat Intel)", response.addressLabel());
         assertEquals(List.of("BLACKLISTED_DESTINATION", "UNLIMITED_ERC20_APPROVAL", "HIGH_VALUE"),
                 response.triggeredRules());
-        assertEquals("Islem engellendi: Hedef adres bilinen oltalama/drainer kara listesinde yer aliyor.",
+        assertEquals("Transaction blocked: the destination address is on the known phishing/drainer blacklist.",
                 response.recommendation());
         assertEquals(1.0, meterRegistry.get("txguard.evaluations")
                 .tag("decision", "BLOCK")
@@ -331,7 +331,7 @@ class TxEvaluationServiceTest {
     void negativeAmountIsRejected() {
         InvalidRequestException ex = assertThrows(InvalidRequestException.class,
                 () -> evaluate(TestFixtures.address(43), TestFixtures.address(44), "-1", null));
-        assertEquals("amountUsd: negatif olamaz", ex.getMessage());
+        assertEquals("amountUsd: must not be negative", ex.getMessage());
     }
 
     @Test
@@ -339,7 +339,7 @@ class TxEvaluationServiceTest {
         InvalidRequestException ex = assertThrows(InvalidRequestException.class,
                 () -> service.evaluate(new EvaluationRequest(
                         TestFixtures.address(45), TestFixtures.address(46), "ethereum", "USDC", null, null)));
-        assertEquals("amountUsd: zorunlu alan", ex.getMessage());
+        assertEquals("amountUsd: required field", ex.getMessage());
     }
 
     @Test

@@ -35,7 +35,7 @@ public class BlacklistRule implements RiskRule {
         }
         return threatIntelStore.blacklistLabel(to)
                 .map(label -> List.of(RuleFinding.veto(name(), SIGNAL,
-                        "Hedef adres kara listede: " + label)))
+                        "Destination address is on the blacklist: " + label)))
                 .orElse(List.of());
     }
 }

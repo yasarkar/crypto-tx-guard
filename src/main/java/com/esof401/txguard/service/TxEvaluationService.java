@@ -44,7 +44,7 @@ public class TxEvaluationService {
     private static final int MAX_TRUST_SCORE = 100;
 
     private static final String VETO_RECOMMENDATION =
-            "Islem engellendi: Hedef adres bilinen oltalama/drainer kara listesinde yer aliyor.";
+            "Transaction blocked: the destination address is on the known phishing/drainer blacklist.";
 
     private final List<RiskRule> rules;
     private final ThreatIntelStore threatIntelStore;
@@ -98,7 +98,7 @@ public class TxEvaluationService {
      */
     private EvaluationRequest validateAndNormalize(EvaluationRequest request) {
         if (request == null) {
-            throw new InvalidRequestException("Istek govdesi zorunludur");
+            throw new InvalidRequestException("Request body is required");
         }
         String from = AddressNormalizer.normalizeValid(request.fromAddress());
         if (from == null) {
@@ -110,14 +110,14 @@ public class TxEvaluationService {
         }
         String chain = request.chain() == null ? null : request.chain().trim().toLowerCase(Locale.ROOT);
         if (chain == null || !SUPPORTED_CHAINS.contains(chain)) {
-            throw new InvalidRequestException("chain: desteklenmeyen ag: " + request.chain()
-                    + " (desteklenen: " + SUPPORTED_CHAINS_TEXT + ")");
+            throw new InvalidRequestException("chain: unsupported network: " + request.chain()
+                    + " (supported: " + SUPPORTED_CHAINS_TEXT + ")");
         }
         if (request.amountUsd() == null) {
-            throw new InvalidRequestException("amountUsd: zorunlu alan");
+            throw new InvalidRequestException("amountUsd: required field");
         }
         if (request.amountUsd().signum() < 0) {
-            throw new InvalidRequestException("amountUsd: negatif olamaz");
+            throw new InvalidRequestException("amountUsd: must not be negative");
         }
         return new EvaluationRequest(from, to, chain, request.token(), request.amountUsd(), request.calldata());
     }
@@ -142,11 +142,11 @@ public class TxEvaluationService {
                 .map(RuleFinding::reason)
                 .toList();
         return switch (decision) {
-            case BLOCK -> "Islem engellendi: " + String.join("; ", reasons) + ".";
-            case REVIEW -> "Inceleme gerekli: " + String.join("; ", reasons) + ".";
+            case BLOCK -> "Transaction blocked: " + String.join("; ", reasons) + ".";
+            case REVIEW -> "Manual review required: " + String.join("; ", reasons) + ".";
             case ALLOW -> reasons.isEmpty()
-                    ? "Temiz islem: risk bulgusu yok."
-                    : "Islem onaylandi: " + String.join("; ", reasons) + ".";
+                    ? "Clean transaction: no risk findings."
+                    : "Transaction approved: " + String.join("; ", reasons) + ".";
         };
     }
 

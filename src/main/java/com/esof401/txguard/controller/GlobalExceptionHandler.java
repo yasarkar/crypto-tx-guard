@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
                                                          HttpServletRequest request) {
-        return badRequest("Istek govdesi okunamadi: gecerli JSON bekleniyor", request);
+        return badRequest("Request body could not be read: valid JSON expected", request);
     }
 
     private ResponseEntity<ApiError> badRequest(String message, HttpServletRequest request) {

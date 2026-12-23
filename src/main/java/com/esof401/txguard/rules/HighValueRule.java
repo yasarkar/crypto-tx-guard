@@ -37,11 +37,11 @@ public class HighValueRule implements RiskRule {
         }
         if (amountUsd.compareTo(CRITICAL_THRESHOLD) > 0) {
             return List.of(RuleFinding.penalty(name(), SIGNAL_HIGH_VALUE_CRITICAL, 35,
-                    "Islem tutari 50.000 USD uzerinde yuksek finansal maruziyet: " + amountUsd.toPlainString() + " USD"));
+                    "Transaction amount exceeds 50,000 USD (high financial exposure): " + amountUsd.toPlainString() + " USD"));
         }
         if (amountUsd.compareTo(HIGH_THRESHOLD) > 0) {
             return List.of(RuleFinding.penalty(name(), SIGNAL_HIGH_VALUE, 20,
-                    "Islem tutari 10.000 USD uzerinde yuksek finansal maruziyet: " + amountUsd.toPlainString() + " USD"));
+                    "Transaction amount exceeds 10,000 USD (high financial exposure): " + amountUsd.toPlainString() + " USD"));
         }
         return List.of();
     }

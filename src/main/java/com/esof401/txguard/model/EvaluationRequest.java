@@ -11,15 +11,15 @@ import java.math.BigDecimal;
  * the service normalizes them (trim + lowercase) before validation and scoring.
  */
 public record EvaluationRequest(
-        @NotBlank(message = "zorunlu alan")
+        @NotBlank(message = "required field")
         String fromAddress,
-        @NotBlank(message = "zorunlu alan")
+        @NotBlank(message = "required field")
         String toAddress,
-        @NotBlank(message = "zorunlu alan")
+        @NotBlank(message = "required field")
         String chain,
         String token,
-        @NotNull(message = "zorunlu alan")
-        @DecimalMin(value = "0", message = "0 veya daha buyuk olmali")
+        @NotNull(message = "required field")
+        @DecimalMin(value = "0", message = "must be 0 or greater")
         BigDecimal amountUsd,
         String calldata
 ) {

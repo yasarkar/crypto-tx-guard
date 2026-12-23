@@ -38,7 +38,7 @@ public class VerifiedProtocolRule implements RiskRule {
         }
         return threatIntelStore.verifiedProtocolLabel(to)
                 .map(label -> List.of(RuleFinding.bonus(name(), SIGNAL, BONUS,
-                        "Hedef adres dogrulanmis protokol: " + label)))
+                        "Destination address is a verified protocol: " + label)))
                 .orElse(List.of());
     }
 }
