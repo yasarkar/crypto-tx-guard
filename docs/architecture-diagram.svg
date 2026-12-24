@@ -104,7 +104,7 @@
   <text x="405" y="484" class="box-sub" fill="#0c4a6e">Java 21 • Spring Boot 3.5.4</text>
   <text x="405" y="503" class="box-sub" fill="#0c4a6e">POST /api/tx/evaluate • /api/watchlist</text>
   <text x="405" y="522" class="box-sub" fill="#0c4a6e">GET /health • 4 layers • 6 rules</text>
-  <text x="405" y="541" class="box-sub" fill="#0c4a6e">Actuator: /actuator/prometheus</text>
+  <text x="405" y="541" class="box-sub" fill="#0c4a6e">Metrics endpoint: /metrics (200)</text>
   <text x="405" y="560" class="box-sub" fill="#0c4a6e">ECS JSON logs → stdout</text>
   <text x="405" y="579" class="box-sub" fill="#0c4a6e">studentId: 20222022429</text>
   <text x="405" y="598" class="small" fill="#0369a1">health check: /health (healthcheck)</text>
@@ -113,7 +113,7 @@
   <rect x="800" y="420" width="270" height="160" class="box" fill="#ffedd5" stroke="#c2410c"/>
   <text x="815" y="446" class="box-title" fill="#9a3412">prometheus</text>
   <text x="1055" y="446" class="small" fill="#c2410c" text-anchor="end">host :9090</text>
-  <text x="815" y="469" class="box-sub" fill="#7c2d12">scrape: app:8080/actuator/prometheus</text>
+  <text x="815" y="469" class="box-sub" fill="#7c2d12">scrape: app:8080/metrics</text>
   <text x="815" y="488" class="box-sub" fill="#7c2d12">scrape_interval: 5s</text>
   <text x="815" y="507" class="box-sub" fill="#7c2d12">job: crypto-tx-guard</text>
   <text x="815" y="526" class="box-sub" fill="#7c2d12">target label: student =</text>
@@ -123,7 +123,7 @@
   <!-- App -> Prometheus -->
   <line x1="660" y1="505" x2="794" y2="505" class="flow"/>
   <text x="730" y="466" class="label" text-anchor="middle">scrape</text>
-  <text x="730" y="479" class="label" text-anchor="middle">/actuator/prometheus</text>
+  <text x="730" y="479" class="label" text-anchor="middle">/metrics</text>
   <text x="730" y="492" class="label" text-anchor="middle">every 5 s</text>
 
   <!-- Alloy box -->

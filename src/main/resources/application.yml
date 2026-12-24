@@ -11,6 +11,11 @@ management:
     web:
       exposure:
         include: health,prometheus
+  prometheus:
+    metrics:
+      export:
+        # Creates the PrometheusMeterRegistry that serves GET /metrics.
+        enabled: true
   endpoint:
     health:
       show-details: always

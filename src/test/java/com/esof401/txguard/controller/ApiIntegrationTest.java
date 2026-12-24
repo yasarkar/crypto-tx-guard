@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -65,10 +64,13 @@ class ApiIntegrationTest {
     // --- GET /metrics ---
 
     @Test
-    void metricsPathRedirectsToActuatorPrometheus() throws Exception {
+    void metricsEndpointReturnsPrometheusText() throws Exception {
         mockMvc.perform(get("/metrics"))
-                .andExpect(status().isFound())
-                .andExpect(redirectedUrl("/actuator/prometheus"));
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
+                .andExpect(content().string(containsString("# HELP")))
+                .andExpect(content().string(containsString("txguard_watchlist_size")))
+                .andExpect(content().string(containsString("http_server_requests_seconds_bucket")));
     }
 
     // --- POST /api/tx/evaluate ---

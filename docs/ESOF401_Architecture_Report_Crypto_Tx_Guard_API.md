@@ -154,7 +154,7 @@ Of the 5 lifecycle phases in the assignment specification, **3 mandatory phases 
 | Application & Testing | Java 21, Spring Boot 3.4+, Maven, JUnit 5, MockMvc | Spring Boot Actuator, Micrometer, and built-in structured JSON logging (`logging.structured.format.console=ecs`) support naturally satisfy the observability requirements. |
 | 1. Packaging (Mandatory) | Docker & Docker Compose | A multi-stage `Dockerfile` produces a small runtime image (`eclipse-temurin:21-jre-alpine`); `docker compose up` starts the entire stack on one network. In `docker-compose.yml`, the `app` service image is built from the local `Dockerfile` with `build: .`; the image pushed to GHCR by the CI pipeline (`ghcr.io/<user>/crypto-tx-guard:latest`) can also be used in the `image:` field. Docker is the only packaging tool in the list; Podman is also accepted as an alternative, but Docker was selected for its single-command multi-service orchestration with Docker Compose and its alignment with the assignment examples. |
 | 2. Deployment / CI-CD (Mandatory) | GitHub Actions (+ GHCR) | Unlike Jenkins, it runs directly from the repository as YAML without the overhead of installing and managing a separate automation server. It is free for public repositories and simplifies pushing images to GHCR with `GITHUB_TOKEN`. |
-| 3. Monitoring (Mandatory) | Prometheus + Grafana | Under the assignment rules, the pair counts as a single monitoring tool. Prometheus scrapes the `/actuator/prometheus` endpoint; Grafana provides provisioned dashboard panels and the error ratio alert rule. |
+| 3. Monitoring (Mandatory) | Prometheus + Grafana | Under the assignment rules, the pair counts as a single monitoring tool. Prometheus scrapes the `/metrics` endpoint; Grafana provides provisioned dashboard panels and the error ratio alert rule. |
 | 4. Logging (Bonus +5) | Grafana Loki (+ Grafana Alloy) | It consumes far less memory than the ELK Stack or Graylog (no 16 GB RAM requirement) and connects directly as a data source to the already-installed Grafana interface, providing log filtering by level. **Grafana Alloy** was selected as the log collection agent instead of Promtail: Promtail reached end of life (EOL) on March 2, 2026, and no longer receives maintenance or updates. Alloy is Grafana Labs' single OpenTelemetry Collector-based agent that replaces Promtail and Grafana Agent. Alloy reads Docker container ECS JSON logs with a single configuration file (`config.alloy`) and sends them to Loki; existing Promtail configurations can be converted with the `alloy convert` command. |
 
 > Note: The Promtail end-of-life date of March 2, 2026 is based on Grafana's official documentation: Grafana Alloy documentation, "Migrate from Promtail to Grafana Alloy" (grafana.com/docs/alloy/latest/set-up/migrate/from-promtail).
@@ -187,7 +187,7 @@ esof401-crypto-tx-guard/
 │       └── java/com/esof401/txguard/   # Rule unit tests and MockMvc endpoint tests
 ├── monitoring/
 │   ├── prometheus/
-│   │   └── prometheus.yml   # app:8080/actuator/prometheus scrape configuration
+│   │   └── prometheus.yml   # app:8080/metrics scrape configuration
 │   ├── loki/
 │   │   └── loki-config.yml   # Loki storage and schema settings
 │   ├── alloy/
