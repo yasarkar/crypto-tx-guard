@@ -17,7 +17,7 @@ The diagram shows the GitHub Actions and GHCR pipeline, the five services in Doc
 ## Technology stack
 
 - Java 21, Spring Boot 3.5.4 (Web, Validation, Actuator)
-- Micrometer and the Prometheus endpoint (`/actuator/prometheus`)
+- Micrometer and the Prometheus endpoint (`/actuator/prometheus`; also reachable at `/metrics`, which redirects there)
 - Prometheus, Grafana, Loki, and Grafana Alloy (monitoring and log collection; provisioned dashboards, alerts, and data sources)
 - Maven, JUnit 5, MockMvc
 - Structured JSON logging in ECS format
@@ -32,8 +32,9 @@ The diagram shows the GitHub Actions and GHCR pipeline, the five services in Doc
 | `GET` | `/api/watchlist` | Lists the in-memory blacklist (`address`, `label`). |
 | `POST` | `/api/watchlist` | Adds an address to the blacklist at runtime. |
 | `GET` | `/health` | Returns the service status, active rule count, and student ID. |
+| `GET` | `/metrics` | Redirects (`302 Found`) to `/actuator/prometheus`; alias that matches the `/metrics` wording in the assignment brief. |
 
-Only the `health` and `prometheus` Actuator endpoints are exposed: `/actuator/health`, `/actuator/prometheus`.
+Only the `health` and `prometheus` Actuator endpoints are exposed: `/actuator/health`, `/actuator/prometheus`. The `/metrics` path is an application route that redirects to `/actuator/prometheus`; Prometheus still scrapes `/actuator/prometheus` directly.
 
 ### Example request
 
@@ -142,6 +143,7 @@ The application listens on `http://localhost:8080`. Quick check:
 
 ```bash
 curl http://localhost:8080/health
+curl -sI http://localhost:8080/metrics   # 302 Found -> Location: /actuator/prometheus
 ```
 
 ### Running with Docker
@@ -317,7 +319,7 @@ The tests require no external services; `threat-intel.json` is read from the cla
 - Unit tests for the 6 rule classes
 - Address normalization and decision bands
 - `TxEvaluationService`: scoring, veto, single and combined findings, validation layer
-- MockMvc tests for the 4 endpoints (`/health`, `POST /api/tx/evaluate`, `GET` and `POST /api/watchlist`)
+- MockMvc tests for the 4 endpoints (`/health`, `POST /api/tx/evaluate`, `GET` and `POST /api/watchlist`) and the `/metrics` redirect
 
 ## CI/CD pipeline
 
@@ -361,7 +363,7 @@ The entries in the file are local and synthetic (for example, `Known Wallet Drai
 ├── scripts/traffic.sh                 # Normal (ALLOW), suspicious (REVIEW), and blocked (BLOCK) traffic
 ├── src/main/java/com/esof401/txguard/
 │   ├── TxGuardApplication.java
-│   ├── controller/                    # 4 endpoints and error handling
+│   ├── controller/                    # 4 endpoints, /metrics redirect and error handling
 │   ├── model/                         # DTOs, Decision, RuleFinding, AddressNormalizer, CalldataParser
 │   ├── rules/                         # RiskRule interface and 6 rule classes
 │   └── service/                       # TxEvaluationService, ThreatIntelStore, VelocityTracker

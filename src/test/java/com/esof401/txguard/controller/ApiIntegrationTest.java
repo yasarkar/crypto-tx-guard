@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -59,6 +60,15 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.activeRuleCount").value(6))
                 .andExpect(jsonPath("$.studentId").isNotEmpty())
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    // --- GET /metrics ---
+
+    @Test
+    void metricsPathRedirectsToActuatorPrometheus() throws Exception {
+        mockMvc.perform(get("/metrics"))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl("/actuator/prometheus"));
     }
 
     // --- POST /api/tx/evaluate ---
