@@ -246,7 +246,7 @@ The student name and ID in the dashboard title are stored in the `title` field o
 
 ## Traffic generation (`scripts/traffic.sh`)
 
-`scripts/traffic.sh` generates traffic for all three decision bands. Each request uses a new sender address, so `VELOCITY_ANOMALY` does not trigger. The script requires only `bash` and `curl`; it works the same way for the Docker Compose stack and for a local application (`mvn spring-boot:run` or `java -jar`).
+`scripts/traffic.sh` generates traffic for all three decision bands. Each request uses a new sender address, so `VELOCITY_ANOMALY` does not trigger. The script requires only `bash` and `curl`; it works the same way for the Docker Compose stack and for a local application (`mvn spring-boot:run` or `java -jar`). Run it as `bash scripts/traffic.sh` (on Unix-like systems it can also be executed directly because the executable bit is set).
 
 | Request | Input | Expected decision | Score | Log level |
 |---|---|---|---|---|
@@ -256,13 +256,13 @@ The student name and ID in the dashboard title are stored in the `title` field o
 
 ```bash
 # With the Docker Compose stack running: one round every 2 seconds until Ctrl+C
-scripts/traffic.sh
+bash scripts/traffic.sh
 
 # Locally (mvn spring-boot:run or java -jar): 5 rounds, 1 second apart
-ROUNDS=5 INTERVAL=1 scripts/traffic.sh
+ROUNDS=5 INTERVAL=1 bash scripts/traffic.sh
 
 # Different address or port
-BASE_URL=http://localhost:8080 ROUNDS=3 scripts/traffic.sh
+BASE_URL=http://localhost:8080 ROUNDS=3 bash scripts/traffic.sh
 ```
 
 | Variable | Default | Description |
