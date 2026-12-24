@@ -119,7 +119,7 @@ Notes:
 - **Addresses:** Leading and trailing whitespace is removed, the value is converted to lowercase with `Locale.ROOT`, and it is checked against the pattern `^0x[a-f0-9]{40}$`. EIP-55 mixed-case notation is accepted. All comparisons use the lowercase form.
 - **`chain`:** Must be one of `ethereum`, `arbitrum`, `base`, or `polygon`. Whitespace is removed and the value is converted to lowercase.
 - **`amountUsd`:** Required; must be 0 or greater.
-- **`token`, `calldata`:** Optional. Malformed or missing `calldata` produces no signal; `detectedIntent` becomes `UNKNOWN`.
+- **`token`, `calldata`:** Optional. Missing or blank `calldata` is treated as a native transfer (`detectedIntent` becomes `NATIVE_TRANSFER`); malformed `calldata` produces no signal and `detectedIntent` becomes `UNKNOWN`.
 - **Invalid request:** Rejected with `400 Bad Request` and a WARN log. The same error body fields (`timestamp`, `status`, `error`, `message`, `path`) are returned for 404 Not Found, 405 Method Not Allowed and 415 Unsupported Media Type responses. Unexpected errors return `500 Internal Server Error` with a generic message and an ERROR log.
 - **Watchlist (`POST /api/watchlist`):** `address` is required and is validated with the same address rules. `label` is optional; when omitted, `Manual Watchlist Entry (Runtime)` is used. The same address is not added twice; the existing entry and label are preserved, and the request succeeds with `200`.
 
