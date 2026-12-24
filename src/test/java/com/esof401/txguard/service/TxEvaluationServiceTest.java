@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -361,5 +362,18 @@ class TxEvaluationServiceTest {
         assertEquals(Decision.ALLOW, response.decision());
         assertEquals(100, response.trustScore());
         assertTrue(response.triggeredRules().isEmpty());
+    }
+
+    @Test
+    void velocityTrackerEvictsExpiredSenders() {
+        VelocityTracker tracker = new VelocityTracker(60);
+        Instant start = Instant.parse("2026-12-22T10:00:00Z");
+
+        assertEquals(1, tracker.record("0xaaa", start));
+        assertEquals(1, tracker.trackedSenderCount());
+
+        // 61 seconds later the first sender has no attempts left inside the window.
+        assertEquals(1, tracker.record("0xbbb", start.plusSeconds(61)));
+        assertEquals(1, tracker.trackedSenderCount());
     }
 }

@@ -120,7 +120,7 @@ Notes:
 - **`chain`:** Must be one of `ethereum`, `arbitrum`, `base`, or `polygon`. Whitespace is removed and the value is converted to lowercase.
 - **`amountUsd`:** Required; must be 0 or greater.
 - **`token`, `calldata`:** Optional. Malformed or missing `calldata` produces no signal; `detectedIntent` becomes `UNKNOWN`.
-- **Invalid request:** Rejected with `400 Bad Request` and a WARN log. Error body fields: `timestamp`, `status`, `error`, `message`, `path`.
+- **Invalid request:** Rejected with `400 Bad Request` and a WARN log. The same error body fields (`timestamp`, `status`, `error`, `message`, `path`) are returned for 404 Not Found, 405 Method Not Allowed and 415 Unsupported Media Type responses. Unexpected errors return `500 Internal Server Error` with a generic message and an ERROR log.
 - **Watchlist (`POST /api/watchlist`):** `address` is required and is validated with the same address rules. `label` is optional; when omitted, `Manual Watchlist Entry (Runtime)` is used. The same address is not added twice; the existing entry and label are preserved, and the request succeeds with `200`.
 
 ## Running the service
@@ -320,7 +320,7 @@ The tests require no external services; `threat-intel.json` is read from the cla
 - Unit tests for the 6 rule classes
 - Address normalization and decision bands
 - `TxEvaluationService`: scoring, veto, single and combined findings, validation layer
-- MockMvc tests for the 4 endpoints (`/health`, `POST /api/tx/evaluate`, `GET` and `POST /api/watchlist`) and the `/metrics` endpoint
+- MockMvc tests for the 4 endpoints (`/health`, `POST /api/tx/evaluate`, `GET` and `POST /api/watchlist`), the `/metrics` endpoint, and 404/405/415 error responses
 
 ## CI/CD pipeline
 

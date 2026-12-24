@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    # Local build tag. For the GHCR image, use ghcr.io/<user>/crypto-tx-guard:latest
+    # Local build tag. For the GHCR image, use ghcr.io/yasarkar/crypto-tx-guard:latest
     # and remove "build".
     image: crypto-tx-guard:local
     ports:

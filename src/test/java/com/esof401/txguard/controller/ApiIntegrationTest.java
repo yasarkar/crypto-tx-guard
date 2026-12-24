@@ -207,6 +207,39 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.message", startsWith("Request body could not be read")));
     }
 
+    @Test
+    void unknownPathReturnsApiErrorBody() throws Exception {
+        mockMvc.perform(get("/api/does-not-exist"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Resource not found: /api/does-not-exist"))
+                .andExpect(jsonPath("$.path").value("/api/does-not-exist"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    void unsupportedMethodReturnsApiErrorBody() throws Exception {
+        mockMvc.perform(post("/health"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.error").value("Method Not Allowed"))
+                .andExpect(jsonPath("$.message", containsString("POST")))
+                .andExpect(jsonPath("$.path").value("/health"));
+    }
+
+    @Test
+    void unsupportedMediaTypeReturnsApiErrorBody() throws Exception {
+        mockMvc.perform(post("/api/tx/evaluate").contentType(MediaType.TEXT_PLAIN).content("plain text"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(415))
+                .andExpect(jsonPath("$.error").value("Unsupported Media Type"))
+                .andExpect(jsonPath("$.path").value("/api/tx/evaluate"));
+    }
+
     // --- GET /api/watchlist and POST /api/watchlist ---
 
     @Test
