@@ -128,7 +128,7 @@ Notes:
 Requirements: Java 21 (tested with Temurin 21) and Maven 3.x (tested with 3.10.1).
 
 ```bash
-git clone https://github.com/<user>/crypto-tx-guard.git
+git clone https://github.com/yasarkar/crypto-tx-guard.git
 cd crypto-tx-guard
 
 # Development mode
