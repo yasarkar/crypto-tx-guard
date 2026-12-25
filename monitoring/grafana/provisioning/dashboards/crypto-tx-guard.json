@@ -146,15 +146,33 @@
       "id": 6,
       "type": "timeseries",
       "title": "Log volume by level",
-      "description": "Log lines per second from Loki, grouped by ECS log level. Use the Log level list to filter.",
+      "description": "Log lines per minute (1m window) from Loki, grouped by ECS log level. Use the Log level list to filter.",
       "gridPos": { "h": 10, "w": 8, "x": 0, "y": 16 },
       "datasource": { "type": "loki", "uid": "loki" },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "custom": { "drawStyle": "bars", "fillOpacity": 60, "lineWidth": 1 }
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "stacking": { "mode": "normal", "group": "A" }
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "ERROR" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#E02F44" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "WARN" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#FF9830" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "INFO" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#5794F2" } }]
+          }
+        ]
       },
       "targets": [
         {
