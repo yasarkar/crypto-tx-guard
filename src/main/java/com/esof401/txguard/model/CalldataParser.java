@@ -48,13 +48,21 @@ public final class CalldataParser {
         }
         String selector = value.substring(0, SELECTOR_END);
         return switch (selector) {
-            case SELECTOR_TRANSFER -> new Analysis(INTENT_ERC20_TRANSFER, false, false);
+            case SELECTOR_TRANSFER -> hasTwoWords(value)
+                    ? new Analysis(INTENT_ERC20_TRANSFER, false, false)
+                    : new Analysis(INTENT_UNKNOWN, false, false);
             case SELECTOR_APPROVE -> {
-                boolean unlimited = hasTwoWords(value) && MAX_UINT256_WORD.equals(secondWord(value));
+                if (!hasTwoWords(value)) {
+                    yield new Analysis(INTENT_UNKNOWN, false, false);
+                }
+                boolean unlimited = MAX_UINT256_WORD.equals(secondWord(value));
                 yield new Analysis(unlimited ? INTENT_UNLIMITED_ERC20_APPROVE : INTENT_ERC20_APPROVE, unlimited, false);
             }
             case SELECTOR_SET_APPROVAL_FOR_ALL -> {
-                boolean full = hasTwoWords(value) && ABI_TRUE_WORD.equals(secondWord(value));
+                if (!hasTwoWords(value)) {
+                    yield new Analysis(INTENT_UNKNOWN, false, false);
+                }
+                boolean full = ABI_TRUE_WORD.equals(secondWord(value));
                 yield new Analysis(INTENT_NFT_SET_APPROVAL_FOR_ALL, false, full);
             }
             default -> new Analysis(INTENT_UNKNOWN_CONTRACT_CALL, false, false);

@@ -298,6 +298,12 @@ class TxEvaluationServiceTest {
                 evaluate(TestFixtures.nextAddress(), to, "100", TestFixtures.UNKNOWN_SELECTOR_CALLDATA).detectedIntent());
         assertEquals("UNKNOWN",
                 evaluate(TestFixtures.nextAddress(), to, "100", "0xzzzz").detectedIntent());
+        assertEquals("UNKNOWN",
+                evaluate(TestFixtures.nextAddress(), to, "100", "0x095ea7b3").detectedIntent());
+        assertEquals("UNKNOWN",
+                evaluate(TestFixtures.nextAddress(), to, "100", "0xa22cb465").detectedIntent());
+        assertEquals("UNKNOWN",
+                evaluate(TestFixtures.nextAddress(), to, "100", "0xa9059cbb").detectedIntent());
         assertEquals("NATIVE_TRANSFER",
                 evaluate(TestFixtures.nextAddress(), to, "100", "   ").detectedIntent());
     }
