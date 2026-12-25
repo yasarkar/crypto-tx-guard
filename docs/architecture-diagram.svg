@@ -81,9 +81,8 @@
   <text x="1540" y="400" class="small" fill="#475569" text-anchor="end">app label: txguard.logs="true" • app image: build: . (Dockerfile) or GHCR image</text>
 
   <!-- CI/CD -> app arrows -->
-  <line x1="500" y1="275" x2="500" y2="429" class="flow"/>
-  <text x="488" y="324" class="label-strong" text-anchor="end">docker compose up -d --build</text>
-  <text x="488" y="339" class="label" text-anchor="end">(Dockerfile → app image)</text>
+  <polyline points="200,270 200,328 470,328 470,429" class="flow"/>
+  <text x="335" y="319" class="label-strong" text-anchor="middle">docker compose up -d --build (Dockerfile → app image)</text>
   <polyline points="1200,270 1200,322 640,322 640,429" class="flow-dashed"/>
   <text x="920" y="314" class="label" fill="#6d28d9" text-anchor="middle">alternative: image: ghcr.io/yasarkar/crypto-tx-guard:latest</text>
 
@@ -98,21 +97,22 @@
   <text x="325" y="514" class="label" text-anchor="middle">HTTP :8080</text>
 
   <!-- App box -->
-  <rect x="390" y="435" width="270" height="180" class="box" fill="#e0f2fe" stroke="#0369a1"/>
+  <rect x="390" y="435" width="286" height="202" class="box" fill="#e0f2fe" stroke="#0369a1"/>
   <text x="405" y="461" class="box-title" fill="#075985">app – Crypto Tx Guard API</text>
-  <text x="645" y="461" class="small" fill="#0369a1" text-anchor="end">host :8080</text>
-  <text x="405" y="484" class="box-sub" fill="#0c4a6e">Java 21 • Spring Boot 3.5.4</text>
-  <text x="405" y="503" class="box-sub" fill="#0c4a6e">POST /api/tx/evaluate • /api/watchlist</text>
-  <text x="405" y="522" class="box-sub" fill="#0c4a6e">GET /health • 4 layers • 6 rules</text>
-  <text x="405" y="541" class="box-sub" fill="#0c4a6e">Metrics endpoint: /metrics (200)</text>
-  <text x="405" y="560" class="box-sub" fill="#0c4a6e">ECS JSON logs → stdout</text>
-  <text x="405" y="579" class="box-sub" fill="#0c4a6e">studentId: 20222022429</text>
-  <text x="405" y="598" class="small" fill="#0369a1">health check: /health (healthcheck)</text>
+  <text x="661" y="461" class="small" fill="#0369a1" text-anchor="end">127.0.0.1:8080</text>
+  <text x="405" y="483" class="box-sub" fill="#0c4a6e">Java 21 • Spring Boot 3.5.4</text>
+  <text x="405" y="502" class="box-sub" fill="#0c4a6e">POST /api/tx/evaluate</text>
+  <text x="405" y="520" class="box-sub" fill="#0c4a6e">GET / POST /api/watchlist</text>
+  <text x="405" y="538" class="box-sub" fill="#0c4a6e">GET /health • 4 layers • 6 rules</text>
+  <text x="405" y="556" class="box-sub" fill="#0c4a6e">GET /metrics (200) • ECS JSON → stdout</text>
+  <text x="405" y="574" class="small" fill="#0c4a6e">/actuator/health • /actuator/prometheus</text>
+  <text x="405" y="592" class="box-sub" fill="#0c4a6e">studentId: 20222022429</text>
+  <text x="405" y="611" class="small" fill="#0369a1">health check: /health (healthcheck)</text>
 
   <!-- Prometheus box -->
   <rect x="800" y="420" width="270" height="160" class="box" fill="#ffedd5" stroke="#c2410c"/>
   <text x="815" y="446" class="box-title" fill="#9a3412">prometheus</text>
-  <text x="1055" y="446" class="small" fill="#c2410c" text-anchor="end">host :9090</text>
+  <text x="1055" y="446" class="small" fill="#c2410c" text-anchor="end">127.0.0.1:9090</text>
   <text x="815" y="469" class="box-sub" fill="#7c2d12">scrape: app:8080/metrics</text>
   <text x="815" y="488" class="box-sub" fill="#7c2d12">scrape_interval: 5s</text>
   <text x="815" y="507" class="box-sub" fill="#7c2d12">job: crypto-tx-guard</text>
@@ -121,15 +121,15 @@
   <text x="815" y="564" class="small" fill="#9a3412">txguard_* and http_server_* metrics</text>
 
   <!-- App -> Prometheus -->
-  <line x1="660" y1="505" x2="794" y2="505" class="flow"/>
-  <text x="730" y="466" class="label" text-anchor="middle">scrape</text>
-  <text x="730" y="479" class="label" text-anchor="middle">/metrics</text>
-  <text x="730" y="492" class="label" text-anchor="middle">every 5 s</text>
+  <line x1="676" y1="505" x2="794" y2="505" class="flow"/>
+  <text x="735" y="466" class="label" text-anchor="middle">scrape</text>
+  <text x="735" y="479" class="label" text-anchor="middle">/metrics</text>
+  <text x="735" y="492" class="label" text-anchor="middle">every 5 s</text>
 
   <!-- Alloy box -->
-  <rect x="390" y="700" width="270" height="170" class="box" fill="#ccfbf1" stroke="#0f766e"/>
+  <rect x="390" y="700" width="286" height="170" class="box" fill="#ccfbf1" stroke="#0f766e"/>
   <text x="405" y="726" class="box-title" fill="#115e59">alloy – Grafana Alloy</text>
-  <text x="645" y="726" class="small" fill="#0f766e" text-anchor="end">no host port</text>
+  <text x="661" y="726" class="small" fill="#0f766e" text-anchor="end">no host port</text>
   <text x="405" y="748" class="box-sub" fill="#134e4a">Docker socket → reads app logs</text>
   <text x="405" y="767" class="box-sub" fill="#134e4a">filter: txguard.logs="true"</text>
   <text x="405" y="786" class="box-sub" fill="#134e4a">JSON fields → Loki labels:</text>
@@ -139,14 +139,14 @@
   <text x="405" y="861" class="small" fill="#0f766e">single configuration: config.alloy</text>
 
   <!-- App -> Alloy -->
-  <line x1="525" y1="615" x2="525" y2="694" class="flow"/>
-  <text x="537" y="646" class="label-strong">stdout: ECS JSON logs</text>
-  <text x="537" y="660" class="label">(read by Alloy through the Docker socket)</text>
+  <line x1="533" y1="637" x2="533" y2="694" class="flow"/>
+  <text x="545" y="660" class="label-strong">stdout: ECS JSON logs</text>
+  <text x="545" y="674" class="label">(read by Alloy through the Docker socket)</text>
 
   <!-- Loki box -->
   <rect x="800" y="680" width="270" height="150" class="box" fill="#ccfbf1" stroke="#0f766e"/>
   <text x="815" y="706" class="box-title" fill="#115e59">loki</text>
-  <text x="1055" y="706" class="small" fill="#0f766e" text-anchor="end">host :3100</text>
+  <text x="1055" y="706" class="small" fill="#0f766e" text-anchor="end">127.0.0.1:3100</text>
   <text x="815" y="729" class="box-sub" fill="#134e4a">log store • single node</text>
   <text x="815" y="748" class="box-sub" fill="#134e4a">schema: tsdb/v13 • filesystem</text>
   <text x="815" y="767" class="box-sub" fill="#134e4a">volume: loki-data</text>
@@ -154,13 +154,13 @@
   <text x="815" y="805" class="box-sub" fill="#134e4a">Grafana data source: Loki (uid: loki)</text>
 
   <!-- Alloy -> Loki -->
-  <line x1="660" y1="765" x2="794" y2="750" class="flow"/>
-  <text x="727" y="744" class="label" text-anchor="middle">push :3100</text>
+  <line x1="676" y1="765" x2="794" y2="750" class="flow"/>
+  <text x="735" y="744" class="label" text-anchor="middle">push :3100</text>
 
   <!-- Grafana box -->
   <rect x="1180" y="420" width="350" height="215" class="box" fill="#ffedd5" stroke="#c2410c"/>
   <text x="1195" y="446" class="box-title" fill="#9a3412">grafana</text>
-  <text x="1515" y="446" class="small" fill="#c2410c" text-anchor="end">host :3001</text>
+  <text x="1515" y="446" class="small" fill="#c2410c" text-anchor="end">127.0.0.1:3001</text>
   <text x="1195" y="469" class="box-sub" fill="#7c2d12">Data sources: prometheus, loki</text>
   <text x="1195" y="488" class="box-sub" fill="#7c2d12">Dashboard: 7 panels • uid: crypto-tx-guard</text>
   <text x="1195" y="507" class="box-sub" fill="#7c2d12">Title shows student name and ID</text>

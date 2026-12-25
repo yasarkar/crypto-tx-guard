@@ -119,7 +119,7 @@ Notes:
 - **Addresses:** Leading and trailing whitespace is removed, the value is converted to lowercase with `Locale.ROOT`, and it is checked against the pattern `^0x[a-f0-9]{40}$`. EIP-55 mixed-case notation is accepted. All comparisons use the lowercase form.
 - **`chain`:** Must be one of `ethereum`, `arbitrum`, `base`, or `polygon`. Whitespace is removed and the value is converted to lowercase.
 - **`amountUsd`:** Required; must be 0 or greater.
-- **`token`, `calldata`:** Optional. Missing or blank `calldata` is treated as a native transfer (`detectedIntent` becomes `NATIVE_TRANSFER`); malformed `calldata` produces no signal and `detectedIntent` becomes `UNKNOWN`.
+- **`token`, `calldata`:** Optional. Missing or blank `calldata` is treated as a native transfer (`detectedIntent` becomes `NATIVE_TRANSFER`); malformed or truncated `calldata` (fewer than two 32-byte ABI words for known selectors) produces no signal and `detectedIntent` becomes `UNKNOWN`.
 - **Invalid request:** Rejected with `400 Bad Request` and a WARN log. The same error body fields (`timestamp`, `status`, `error`, `message`, `path`) are returned for 404 Not Found, 405 Method Not Allowed and 415 Unsupported Media Type responses. Unexpected errors return `500 Internal Server Error` with a generic message and an ERROR log.
 - **Watchlist (`POST /api/watchlist`):** `address` is required and is validated with the same address rules. `label` is optional; when omitted, `Manual Watchlist Entry (Runtime)` is used. The same address is not added twice; the existing entry and label are preserved, and the request succeeds with `200`.
 
@@ -194,7 +194,7 @@ curl -s -X POST http://localhost:8080/api/watchlist \
 
 ## Monitoring and logging (Prometheus, Grafana, Loki, Alloy)
 
-`docker compose up -d` starts five services on the same network:
+`docker compose up -d` starts five services on the same network, publishing host ports on `127.0.0.1` only:
 
 | Service | Address | Description |
 |---|---|---|
@@ -214,7 +214,7 @@ Dashboard panels:
 3. **HTTP request rate by status:** HTTP request rate grouped by status code.
 4. **Request latency p95:** 95th percentile of HTTP request duration (`http_server_requests_seconds_bucket`).
 5. **Watchlist size:** number of addresses in the in-memory blacklist (`txguard_watchlist_size`).
-6. **Log volume by level:** per-second count of log lines in Loki, grouped by ECS log level.
+6. **Log volume by level:** log lines per minute (1m window) in Loki, grouped by ECS log level.
 7. **Logs by level:** ECS JSON logs from the `app` container; the **Log level** list at the top selects `All`, `INFO`, `WARN`, or `ERROR`.
 
 The alert rule (`HTTP 5xx error ratio above 5%`) is evaluated by the Grafana alert engine every 30 seconds. If the 5xx ratio stays above 5% for 2 minutes, the rule enters the `Firing` state. When there is no traffic, the rule remains quiet (`OK`).
@@ -250,9 +250,11 @@ The student name and ID in the dashboard title are stored in the `title` field o
 
 | Request | Input | Expected decision | Score | Log level |
 |---|---|---|---|---|
-| `normal` | Clean 100 USD transfer | `ALLOW` | 100 | INFO |
-| `suspicious` | Unlimited ERC20 approval (`UNLIMITED_ERC20_APPROVAL`) | `REVIEW` | 60 | WARN |
-| `blocked` | Blacklisted destination + unlimited approval + 25,000 USD | `BLOCK` | 0 | ERROR |
+| `normal` | Clean 100 USD transfer | `ALLOW` (HTTP `200`) | 100 | INFO |
+| `suspicious` | Unlimited ERC20 approval (`UNLIMITED_ERC20_APPROVAL`) | `REVIEW` (HTTP `200`) | 60 | WARN |
+| `blocked` | Blacklisted destination + unlimited approval + 25,000 USD | `BLOCK` (HTTP `200`) | 0 | ERROR |
+| `invalid` | Malformed `fromAddress` (`0x1234`) when `INCLUDE_ERRORS=1` | HTTP `400 Bad Request` | — | WARN |
+| `not_found` | `GET /api/does-not-exist` when `INCLUDE_ERRORS=1` | HTTP `404 Not Found` | — | WARN |
 
 ```bash
 # With the Docker Compose stack running: one round every 2 seconds until Ctrl+C
@@ -270,8 +272,9 @@ BASE_URL=http://localhost:8080 ROUNDS=3 bash scripts/traffic.sh
 | `BASE_URL` | `http://localhost:8080` | API address |
 | `ROUNDS` | `0` | Number of rounds; `0` runs until Ctrl+C |
 | `INTERVAL` | `2` | Wait between rounds (seconds) |
+| `INCLUDE_ERRORS` | `1` | Send HTTP `400`/`404` client-error requests each round (`1` or `0`) |
 
-Each round sends 3 requests and compares the returned decision with the expected decision. If any decision is unexpected, the script exits with code 1.
+Each round sends 3 transaction requests (plus 2 HTTP `4xx` requests when `INCLUDE_ERRORS=1`) and compares each decision or HTTP status with the expected value. If any response is unexpected, the script exits with code 1. The application has no fault-injection endpoint and does not intentionally generate HTTP `5xx` responses; `BLOCK` evaluations emit `ERROR`-level logs for Loki.
 
 ## Configuration
 
